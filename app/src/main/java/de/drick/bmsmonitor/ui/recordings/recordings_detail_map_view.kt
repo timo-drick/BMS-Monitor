@@ -128,7 +128,7 @@ fun RecordingsMapView(
         uiDetailData = UIDetailData(
             duration = (last.time - first.time).milliseconds,
             distanceMeters = calculatePolylineDistance(gpsList.map { it.position }).toFloat(),
-            maxSpeed = locationSpeed.maxOf { it },
+            maxSpeed = locationSpeed.maxOfOrNull { it } ?: 0f,
             avgSpeed = locationSpeed.averageOf { it },
             minPower = powerList.minOf { it },
             maxPower = powerList.maxOf { it },
@@ -264,7 +264,7 @@ fun RecordingsMapViewData(
         }
         Spacer(Modifier.height(8.dp))
         GpsView(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             gpsData = data.gps,
             currentPosition = playbackState.positionGps
         )

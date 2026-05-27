@@ -22,18 +22,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mapbox.common.MapboxOptions
-import de.drick.bmsmonitor.BuildConfig
 import de.drick.bmsmonitor.ui.recordings.RecordingsScreen
 import de.drick.bmsmonitor.ui.theme.BMSMonitorTheme
 import de.drick.compose.permission.ManifestPermission
 import de.drick.compose.permission.rememberBluetoothState
 import de.drick.compose.permission.rememberPermissionState
+import de.drick.compose.tilemap.LogSettings
+import de.drick.log
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MapboxOptions.accessToken = BuildConfig.MAPBOX_TOKEN
+        LogSettings.logPlatform = { msg, err ->
+            log(msg(), err)
+        }
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= 29) {
             window.isNavigationBarContrastEnforced = false

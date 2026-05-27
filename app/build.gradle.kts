@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "de.drick.bmsmonitor"
-        minSdk = 23
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -63,8 +63,7 @@ dependencies {
 
     implementation(libs.play.services.location) //Fused location
 
-    implementation(libs.mapbox.maps)
-    implementation(libs.mapbox.maps.compose)
+    implementation(libs.compose.tilemap)
 
     implementation(libs.vico.compose)    // Chart library
     implementation(libs.vico.compose.m3)

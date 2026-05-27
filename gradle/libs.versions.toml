@@ -20,6 +20,8 @@ media3Exoplayer = "1.10.1"
 playServicesLocation = "21.3.0"
 vico = "2.1.3"
 mapboxVersion = "11.24.2"
+edgeToEdgePreview = "1.0.0"
+composeMultiplatformTilemap = "0.1.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -48,6 +50,9 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 vico-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "vico" }
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }
+compose-edgeToEdge-preview = { module = "de.drick.compose:edge-to-edge-preview", version.ref = "edgeToEdgePreview" }
+compose-tilemap = { module = "de.drick.compose:multiplatformtilemap", version.ref = "composeMultiplatformTilemap" }
+
 mapbox-maps = { module = "com.mapbox.maps:android", version.ref = "mapboxVersion" }
 mapbox-maps-compose = { module = "com.mapbox.extension:maps-compose", version.ref = "mapboxVersion" }
 
