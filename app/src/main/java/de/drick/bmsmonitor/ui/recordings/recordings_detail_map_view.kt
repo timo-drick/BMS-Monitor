@@ -123,7 +123,7 @@ fun RecordingsMapView(
         val first = dataList.first()
         val last = dataList.last()
         val locationSpeed = locationList.filter { (it.speedAccuracy ?: 10f) < .3f }
-            .mapNotNull { it.speed }
+            .mapNotNull { it.speed }.map { it * 3.6f }
         val powerList = dataList.map { it.voltage * it.current }
         uiDetailData = UIDetailData(
             duration = (last.time - first.time).milliseconds,

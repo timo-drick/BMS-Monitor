@@ -1,15 +1,19 @@
 package de.drick.bmsmonitor.ui
 
+import android.content.res.Configuration
 import android.location.Location
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -31,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,13 +44,20 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.drick.bmsmonitor.bms_adapter.GeneralCellInfo
 import de.drick.bmsmonitor.bms_adapter.GeneralDeviceInfo
 import de.drick.bmsmonitor.locationFlow
+import de.drick.bmsmonitor.ui.recordings.LiveGpsView
 import kotlin.math.roundToInt
 
 data class MotionData(
     val speed: Float?, // meter/second
 )
 
-@Preview(device = "spec:parent=pixel_5", showBackground = true, showSystemUi = false)
+@Preview(device = "spec:parent=pixel_5",
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
+)
+@Preview(
+    device = "spec:parent=pixel_5,orientation=landscape",
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
+)
 @Composable
 private fun PreviewVehicleView() {
     val mock = GeneralCellInfo(
@@ -80,11 +92,16 @@ private fun PreviewVehicleView() {
         temp1 = 21.1f,
         tempMos = 35.81f
     )
-    MaterialTheme {
+    PreviewBase {
         VehicleView(
             modifier = Modifier.fillMaxSize(),
             batteryInfo = mock,
             motionData = MotionData(50.5f),
+            location = Location("preview").apply {
+                latitude = 52.5200
+                longitude = 13.4050
+                speed = 50.5f
+            },
         )
     }
 }
@@ -131,11 +148,59 @@ fun VehicleScreen(
         modifier = modifier,
         batteryInfo = batteryInfo,
         motionData = motionData,
+        location = location,
     )
 }
 
 @Composable
 fun VehicleView(
+    batteryInfo: GeneralCellInfo,
+    motionData: MotionData,
+    location: Location?,
+    modifier: Modifier = Modifier
+) {
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    if (isLandscape) {
+        Row(modifier = modifier.padding(8.dp)) {
+            MainData(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                batteryInfo = batteryInfo,
+                motionData = motionData
+            )
+            Spacer(Modifier.width(12.dp))
+            if (location != null) {
+                LiveGpsView(
+                    location = location,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            } else {
+                Box(Modifier.weight(1f))
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier.padding(8.dp)
+        ) {
+            MainData(
+                modifier = Modifier.fillMaxWidth(),
+                batteryInfo = batteryInfo,
+                motionData = motionData
+            )
+            Spacer(Modifier.height(12.dp))
+            if (location != null) {
+                LiveGpsView(
+                    location = location,
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                )
+            } else {
+                Box(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainData(
     batteryInfo: GeneralCellInfo,
     motionData: MotionData,
     modifier: Modifier = Modifier
@@ -160,10 +225,7 @@ fun VehicleView(
             }
         } ?: "  ------"
     }
-
-    Column(
-        modifier = modifier.padding(8.dp)
-    ) {
+    Column(modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -233,7 +295,7 @@ fun VehicleView(
                 val cellMaxVoltage = batteryInfo.cellVoltages[cellMaxIndex]
                 Text("(%d) %.3f".format(cellMaxIndex + 1, cellMaxVoltage))
             }
-            Text("Δ %.0f mV".format( batteryInfo.cellDelta * 1000f))
+            Text("Δ %.0f mV".format(batteryInfo.cellDelta * 1000f))
         }
         Spacer(Modifier.height(12.dp))
         Row(
@@ -248,6 +310,5 @@ fun VehicleView(
                 )
             )
         }
-        Spacer(Modifier.weight(1f))
     }
 }

@@ -22,16 +22,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-sealed interface Screens {
-    data class Main(
-        val markedDevices: SnapshotStateList<UIDeviceItem>
-    ): Screens
-    data object Permission: Screens
-    data object Scanner: Screens
-    data class BmsDetail(val deviceAddress: String): Screens
-    data object Recordings: Screens
-    data object Finish: Screens
-}
 
 sealed interface MainUIAction {
     data object GoBack: MainUIAction
@@ -49,8 +39,6 @@ class MainViewModel(private val ctx: Application): AndroidViewModel(ctx) {
     private val bmsRepository = BmsRepository(ctx)
     private val recordingRepository = RecordingRepository(ctx)
 
-    private val liveData = false
-
     private val composeBluetoothLeScanner = KBluetoothLeScanner(ctx, onResult = { result ->
         _markedDevices.indexOfFirst { it.item.macAddress == result.address }.let { index ->
             if (index >= 0) {
@@ -63,9 +51,6 @@ class MainViewModel(private val ctx: Application): AndroidViewModel(ctx) {
 
     private val _markedDevices = mutableStateListOf<UIDeviceItem>()
     val markedDevices: SnapshotStateList<UIDeviceItem> = _markedDevices
-
-    var currentScreen: Screens by mutableStateOf(Screens.Permission)
-        private set
 
     var isRecording = BackgroundRecordingService.isRunningFlow
 
@@ -87,35 +72,20 @@ class MainViewModel(private val ctx: Application): AndroidViewModel(ctx) {
         composeBluetoothLeScanner.stop()
     }
 
-    fun requestPermissions() {
-        currentScreen = Screens.Permission
-    }
-    fun allPermissionsGranted() {
-        if (currentScreen == Screens.Permission) {
-            currentScreen = Screens.Main(markedDevices)
-        }
-    }
-
     fun action(action: MainUIAction) {
         when (action) {
-            MainUIAction.ShowScan -> {
-                currentScreen = Screens.Scanner
-            }
-            MainUIAction.GoBack -> back()
-            is MainUIAction.ShowDetails -> {
-                log("Add device ${action.deviceAddress}")
-                currentScreen = Screens.BmsDetail(action.deviceAddress)
-            }
-            is MainUIAction.ShowRecordings -> {
-                currentScreen = Screens.Recordings
-                updateRecordings()
-            }
             is MainUIAction.MarkDevice -> addMarkedDevice(action.macAddress, action.deviceInfo)
             is MainUIAction.UnMarkDevice -> removeMarkedDevice(action.macAddress)
             MainUIAction.StartMarkedScan -> startScanning()
             MainUIAction.StopMarkedScan -> stopScanning()
             is MainUIAction.ToggleRecording -> toggleRecording(action.macAddress, action.mode)
+            // Navigation actions are now handled by Nav3 in MainActivity
+            else -> {}
         }
+    }
+
+    fun refreshRecordings() {
+        updateRecordings()
     }
 
     private fun updateRecordings() {
@@ -156,30 +126,6 @@ class MainViewModel(private val ctx: Application): AndroidViewModel(ctx) {
         }
         _markedDevices.clear()
         _markedDevices.addAll(newList)
-    }
-
-    private fun showMainScreen() {
-        currentScreen = Screens.Main(markedDevices)
-    }
-
-    fun back() {
-        when (currentScreen) {
-            is Screens.BmsDetail -> {
-                showMainScreen()
-            }
-            Screens.Permission -> {
-                showMainScreen()
-            }
-            Screens.Scanner -> {
-                showMainScreen()
-            }
-            Screens.Recordings -> {
-                showMainScreen()
-            }
-            else -> {
-                currentScreen = Screens.Finish
-            }
-        }
     }
 
     override fun onCleared() {
